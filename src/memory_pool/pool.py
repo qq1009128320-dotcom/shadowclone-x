@@ -48,7 +48,7 @@ class MemoryPool:
             layer: 记忆层级
             domain: 领域
             namespace: 命名空间
-            source_agent: 来源Agent
+            source_agent: 来源 Agent
             tags: 标签
             confidence: 置信度
             metadata: 元数据
@@ -74,6 +74,59 @@ class MemoryPool:
         self.index.add(entry.id, content)
         
         return entry
+    
+    def write_batch(
+        self,
+        entries: List[Dict[str, Any]],
+    ) -> List[MemoryEntry]:
+        """
+        批量写入记忆条目（性能优化）
+        
+        Args:
+            entries: 记忆条目列表，每个元素为字典格式：
+                {
+                    "content": str,
+                    "layer": MemoryLayer | str,
+                    "domain": str,
+                    "namespace": str,
+                    "source_agent": str,
+                    "tags": Optional[List[str]],
+                    "confidence": float,
+                    "metadata": Optional[Dict],
+                }
+        
+        Returns:
+            写入的记忆条目列表
+        """
+        if not entries:
+            return []
+        
+        parsed_entries = []
+        for e in entries:
+            layer = e.get("layer")
+            if isinstance(layer, str):
+                layer = MemoryLayer(layer)
+            
+            entry = MemoryEntry(
+                content=e["content"],
+                layer=layer,
+                domain=e["domain"],
+                namespace=e["namespace"],
+                source_agent=e["source_agent"],
+                tags=e.get("tags"),
+                confidence=e.get("confidence", 0.8),
+                metadata=e.get("metadata"),
+            )
+            parsed_entries.append(entry)
+        
+        # 批量插入存储
+        self.storage.batch_insert(parsed_entries)
+        
+        # 批量添加索引
+        for entry in parsed_entries:
+            self.index.add(entry.id, entry.content)
+        
+        return parsed_entries
     
     def write_task(
         self,

@@ -58,10 +58,10 @@ class AdapterConfig:
 @dataclass
 class MemoryMessage:
     """记忆消息（跨平台通用格式）"""
-    message_id: str
-    content: str
-    role: str  # "user", "assistant", "system", "tool"
-    timestamp: datetime
+    message_id: str = field(default="")
+    content: str = field(default="")
+    role: str = field(default="user")  # "user", "assistant", "system", "tool"
+    timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     metadata: Dict[str, Any] = field(default_factory=dict)
     
     @classmethod

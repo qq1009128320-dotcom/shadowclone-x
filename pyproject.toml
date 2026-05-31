@@ -1,7 +1,7 @@
 [project]
 name = "shadowclone-x"
-version = "0.1.0"
-description = "影分身Agent记忆协同系统 - 跨平台多Agent协同记忆系统"
+version = "0.5.0"
+description = "影分身 Agent 记忆协同系统 - 跨平台多 Agent 协同记忆系统 (支持 13 个适配器 + 回流机制)"
 authors = [{name = "ShadowClone Team"}]
 readme = "README.md"
 requires-python = ">=3.10"
@@ -12,6 +12,8 @@ dependencies = [
     "faiss-cpu>=1.7.4",
     "sentence-transformers>=2.2.0",
     "pydantic>=2.0.0",
+    "httpx>=0.25.0",
+    "websockets>=11.0",
 ]
 
 [project.optional-dependencies]

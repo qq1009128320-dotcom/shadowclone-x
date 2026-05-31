@@ -11,6 +11,16 @@ from .base import AdapterBase, AdapterConfig, AdapterStatus
 from .hermes import HermesAdapter
 from .claude import ClaudeAdapter
 from .openai import OpenAIAdapter
+from .claude_code import ClaudeCodeAdapter
+from .langchain import LangChainAdapter
+from .autogen import AutoGenAdapter
+from .langgraph import LangGraphAdapter
+from .dify import DifyAdapter
+from .cursor import CursorAdapter
+from .openclaw import OpenClawAdapter
+from .openhuman import OpenHumanAdapter
+from .codex import CodexAdapter
+from .mcp import MCPAdapter
 
 
 @dataclass
@@ -25,6 +35,7 @@ class AdapterInfo:
 
 # 注册的适配器
 ADAPTER_REGISTRY: Dict[str, AdapterInfo] = {
+    # === 已实现的适配器 ===
     "hermes": AdapterInfo(
         name="hermes",
         description="Hermes Agent 适配器",
@@ -34,9 +45,16 @@ ADAPTER_REGISTRY: Dict[str, AdapterInfo] = {
     ),
     "claude": AdapterInfo(
         name="claude",
-        description="Anthropic Claude 适配器",
+        description="Anthropic Claude API 适配器",
         adapter_class=ClaudeAdapter,
         required_config=["api_key"],
+        default_model="claude-3-5-sonnet-20241022",
+    ),
+    "claude_code": AdapterInfo(
+        name="claude_code",
+        description="Claude Code CLI 适配器",
+        adapter_class=ClaudeCodeAdapter,
+        required_config=["claude_code_path"],
         default_model="claude-3-5-sonnet-20241022",
     ),
     "openai": AdapterInfo(
@@ -46,6 +64,70 @@ ADAPTER_REGISTRY: Dict[str, AdapterInfo] = {
         required_config=["api_key"],
         default_model="gpt-4o",
     ),
+    "codex": AdapterInfo(
+        name="codex",
+        description="OpenAI Codex CLI 适配器",
+        adapter_class=CodexAdapter,
+        required_config=["codex_path"],
+        default_model="codex-plus",
+    ),
+    "langchain": AdapterInfo(
+        name="langchain",
+        description="LangChain 框架适配器",
+        adapter_class=LangChainAdapter,
+        required_config=[],
+        default_model=None,
+    ),
+    "langgraph": AdapterInfo(
+        name="langgraph",
+        description="LangGraph 框架适配器",
+        adapter_class=LangGraphAdapter,
+        required_config=[],
+        default_model=None,
+    ),
+    "autogen": AdapterInfo(
+        name="autogen",
+        description="Microsoft AutoGen 框架适配器",
+        adapter_class=AutoGenAdapter,
+        required_config=[],
+        default_model=None,
+    ),
+    "dify": AdapterInfo(
+        name="dify",
+        description="Dify 低代码平台适配器",
+        adapter_class=DifyAdapter,
+        required_config=["api_key"],
+        default_model=None,
+    ),
+    "cursor": AdapterInfo(
+        name="cursor",
+        description="Cursor IDE 适配器",
+        adapter_class=CursorAdapter,
+        required_config=[],
+        default_model=None,
+    ),
+    "openclaw": AdapterInfo(
+        name="openclaw",
+        description="OpenClaw 开源 AI 平台适配器",
+        adapter_class=OpenClawAdapter,
+        required_config=[],
+        default_model=None,
+    ),
+    "openhuman": AdapterInfo(
+        name="openhuman",
+        description="OpenHuman 行为模拟平台适配器",
+        adapter_class=OpenHumanAdapter,
+        required_config=[],
+        default_model=None,
+    ),
+    "mcp": AdapterInfo(
+        name="mcp",
+        description="MCP 协议通用适配器",
+        adapter_class=MCPAdapter,
+        required_config=[],
+        default_model=None,
+    ),
+    # === 待实现的适配器（预留） ===
 }
 
 

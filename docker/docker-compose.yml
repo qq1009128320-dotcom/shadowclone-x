@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  shadowclone:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: shadowclone-x:0.4.0
+    container_name: shadowclone-agent
+    
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./config:/app/config:ro
+    
+    environment:
+      - MEMORY_DB_PATH=/app/data/memory.db
+      - LOG_LEVEL=INFO
+      - REFLOW_ENABLED=true
+      - REFLOW_INTERVAL_HOURS=1
+    
+    ports:
+      - "8500:8500"
+    
+    restart: unless-stopped
+    
+    healthcheck:
+      test: ["CMD", "python", "-c", "from src.memory_pool import MemoryPool; print('OK')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    
+    # 资源限制
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+  # 可选：Redis 用于分布式场景
+  redis:
+    image: redis:7-alpine
+    container_name: shadowclone-redis
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+
+volumes:
+  redis_data:

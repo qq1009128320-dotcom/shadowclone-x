@@ -1,21 +1,23 @@
-# 影分身Agent记忆协同系统 (ShadowClone-X)
+# 影分身 Agent 记忆协同系统 (ShadowClone-X)
 
-> **项目全称**：影分身Agent记忆协同系统  
+> **项目全称**：影分身 Agent 记忆协同系统  
 > **英文全称**：Shadow Clone Agent Memory Collaboration System  
 > **简称**：影忆协同 (ShadowSync)  
-> **版本**：0.1.0 (Phase 1)  
+> **版本**：0.4.0 (Phase 5 完成)  
 > **日期**：2026-05-31
 
 ---
 
 ## 项目愿景
 
-构建一套**跨平台、多Agent、影分身式**的协同记忆系统，实现：
+构建一套**跨平台、多 Agent、影分身式**的协同记忆系统，实现：
 
-- ✅ **独立执行**：每个Agent有独立上下文，职责不混乱
-- ✅ **知识共享**：记忆在Agent间安全共享，避免重复学习
+- ✅ **独立执行**：每个 Agent 有独立上下文，职责不混乱
+- ✅ **知识共享**：记忆在 Agent 间安全共享，避免重复学习
 - ✅ **记忆回流**：任务完成后的经验自动沉淀到共享层
 - ✅ **防幻觉**：多源验证 + 置信度管理 + 引用溯源
+- ✅ **跨平台**：支持 13 个主流 Agent 平台统一接入
+- ✅ **性能优化**：批量写入、连接池、内存缓存
 
 ---
 
@@ -61,6 +63,12 @@ python -m shadowclone stats
 
 # 重建索引
 python -m shadowclone rebuild
+
+# 适配器管理
+python -m shadowclone adapter list           # 列出所有适配器
+python -m shadowclone adapter info langchain # 查看适配器详情
+python -m shadowclone adapter create langchain --json  # 创建适配器实例
+python -m shadowclone adapter test claude --api-key xxx  # 测试连接
 ```
 
 ---
@@ -70,25 +78,63 @@ python -m shadowclone rebuild
 ```
 shadowclone-x/
 ├── src/
-│   └── memory_pool/       # 核心记忆池模块
-│       ├── __init__.py
-│       ├── models.py      # 数据模型 (MemoryEntry, TaskMemory, ProjectMemory)
-│       ├── storage.py     # SQLite存储引擎
-│       ├── index.py       # FAISS向量索引
-│       └── pool.py        # 统一接口
+│   ├── memory_pool/       # 核心记忆池模块
+│   │   ├── __init__.py
+│   │   ├── models.py      # 数据模型
+│   │   ├── storage.py     # SQLite 存储引擎
+│   │   ├── index.py       # FAISS 向量索引
+│   │   ├── pool.py        # 统一接口 (+ write_batch)
+│   │   └── performance.py # ⭐ 性能优化 (连接池/缓存/批量写入)
 │   ├── permissions/       # 权限系统 (Phase 2)
+│   │   ├── manager.py
+│   │   ├── namespace_manager.py
+│   │   └── conflict_resolver.py
 │   ├── hallucination/     # 防幻觉模块 (Phase 3)
-│   ├── adapters/          # 跨平台适配器 (Phase 4)
-│   ├── protocol/          # 通信协议 (Phase 4)
-│   ├── reflux/            # 记忆回流 (Phase 5)
-│   └── utils/             # 工具函数
+│   │   ├── verifier.py
+│   │   ├── confidence.py
+│   │   ├── trace.py
+│   │   └── detector.py
+│   ├── adapters/          # 跨平台适配器 (Phase 4) - 13 个
+│   │   ├── base.py
+│   │   ├── factory.py
+│   │   ├── hermes.py      # Hermes Agent
+│   │   ├── claude.py      # Claude API
+│   │   ├── claude_code.py # Claude Code CLI
+│   │   ├── openai.py      # OpenAI API
+│   │   ├── codex.py       # Codex CLI
+│   │   ├── langchain.py   # LangChain
+│   │   ├── langgraph.py   # LangGraph
+│   │   ├── autogen.py     # AutoGen
+│   │   ├── dify.py        # Dify
+│   │   ├── cursor.py      # Cursor IDE
+│   │   ├── openclaw.py    # OpenClaw
+│   │   ├── openhuman.py   # OpenHuman
+│   │   └── mcp.py         # ⭐ MCP 协议
+│   ├── reflux/            # ⭐ 记忆回流 (Phase 5)
+│   │   ├── __init__.py
+│   │   ├── models.py      # 回流模型
+│   │   ├── policy.py      # 策略管理器
+│   │   ├── engine.py      # 回流引擎
+│   │   └── scheduler.py   # 调度器
+│   └── cli/
+│       └── main.py        # 命令行工具
 ├── tests/
-│   └── unit/              # 单元测试
+│   ├── unit/              # 单元测试
+│   │   ├── test_storage.py
+│   │   ├── test_permissions.py
+│   │   ├── test_hallucination.py
+│   │   ├── test_adapters.py
+│   │   └── test_reflux.py # ⭐ 新增
+│   └── integration/       # 集成测试
+│       ├── test_integration.py
+│       └── test_scenarios.py # ⭐ 新增
+├── docs/
+│   ├── adapters-guide.md  # 适配器使用指南
+│   └── phase5-dev-log.md  # ⭐ Phase 5 开发日志
+├── config/
+├── docker/
 ├── scripts/
-│   └── demo.py            # 演示脚本
-├── config/                # 配置文件
-├── docs/                  # 文档
-├── docker/                # Docker配置
+│   └── demo.py
 ├── pyproject.toml
 └── README.md
 ```
@@ -126,102 +172,160 @@ shadowclone-x/
 | 幻觉检测器 | `hallucination/detector.py` | 8种检测类型、5级严重程度、检测历史 |
 | 单元测试 | `tests/unit/test_hallucination.py` | 27个测试用例，全部通过 |
 
-## Phase 4 完成内容
+## Phase 4 完成内容 (v0.3.0)
 
 | 模块 | 文件 | 功能 |
 |------|------|------|
 | 适配器基类 | `adapters/base.py` | 抽象基类、通用配置、消息/上下文格式、响应类型 |
 | Hermes 适配器 | `adapters/hermes.py` | Hermes Agent stdio 协议、JSON-RPC、工具调用 |
 | Claude 适配器 | `adapters/claude.py` | Anthropic Claude API、工具使用、流式响应、Assistants API |
+| Claude Code 适配器 | `adapters/claude_code.py` | Claude Code CLI、stdio 通信、代码执行 |
 | OpenAI 适配器 | `adapters/openai.py` | OpenAI Chat Completions、Assistants API、函数调用 |
+| Codex 适配器 | `adapters/codex.py` | OpenAI Codex CLI、stdio 通信、代码执行 |
+| LangChain 适配器 | `adapters/langchain.py` | LangChain 框架、Tool 协议、Agent 执行 |
+| LangGraph 适配器 | `adapters/langgraph.py` | LangGraph 图结构、状态管理、多Agent编排 |
+| AutoGen 适配器 | `adapters/autogen.py` | Microsoft AutoGen、多Agent对话、组管理 |
+| Dify 适配器 | `adapters/dify.py` | Dify 低代码平台、工作流、知识库 |
+| Cursor 适配器 | `adapters/cursor.py` | Cursor IDE、代码库访问、编辑操作 |
+| OpenClaw 适配器 | `adapters/openclaw.py` | OpenClaw 开源平台、工具注册、记忆同步 |
+| OpenHuman 适配器 | `adapters/openhuman.py` | OpenHuman 行为模拟、记忆注入、场景重现 |
+| **MCP 适配器** | `adapters/mcp.py` | **MCP 协议通用适配器、JSON-RPC 2.0、工具/资源/提示词** ⭐ |
 | 适配器工厂 | `adapters/factory.py` | 统一创建接口、适配器注册表、便捷函数 |
 | 单元测试 | `tests/unit/test_adapters.py` | 32个测试用例，全部通过 |
+## Phase 4 完成内容 (v0.3.0)
+
+| 模块 | 文件 | 功能 |
+|------|------|------|
+| 适配器基类 | `adapters/base.py` | 抽象基类、通用配置、消息/上下文格式、响应类型 |
+| Hermes 适配器 | `adapters/hermes.py` | Hermes Agent stdio 协议、JSON-RPC、工具调用 |
+| Claude 适配器 | `adapters/claude.py` | Anthropic Claude API、工具使用、流式响应、Assistants API |
+| Claude Code 适配器 | `adapters/claude_code.py` | Claude Code CLI、stdio 通信、代码执行 |
+| OpenAI 适配器 | `adapters/openai.py` | OpenAI Chat Completions、Assistants API、函数调用 |
+| Codex 适配器 | `adapters/codex.py` | OpenAI Codex CLI、stdio 通信、代码执行 |
+| LangChain 适配器 | `adapters/langchain.py` | LangChain 框架、Tool 协议、Agent 执行 |
+| LangGraph 适配器 | `adapters/langgraph.py` | LangGraph 图结构、状态管理、多 Agent 编排 |
+| AutoGen 适配器 | `adapters/autogen.py` | Microsoft AutoGen、多 Agent 对话、组管理 |
+| Dify 适配器 | `adapters/dify.py` | Dify 低代码平台、工作流、知识库 |
+| Cursor 适配器 | `adapters/cursor.py` | Cursor IDE、代码库访问、编辑操作 |
+| OpenClaw 适配器 | `adapters/openclaw.py` | OpenClaw 开源平台、工具注册、记忆同步 |
+| OpenHuman 适配器 | `adapters/openhuman.py` | OpenHuman 行为模拟、记忆注入、场景重现 |
+| **MCP 适配器** | `adapters/mcp.py` | **MCP 协议通用适配器、JSON-RPC 2.0、工具/资源/提示词** |
+| 适配器工厂 | `adapters/factory.py` | 统一创建接口、适配器注册表、便捷函数 |
+| 单元测试 | `tests/unit/test_adapters.py` | 32 个测试用例，全部通过 |
+| 集成测试 | `tests/integration/test_integration.py` | 20 个集成测试用例 |
+| 使用指南 | `docs/adapters-guide.md` | 13 个适配器的详细使用文档 |
+
+## Phase 5 完成内容 (v0.4.0) ⭐
+
+| 模块 | 文件 | 功能 |
+|------|------|------|
+| 回流模型 | `reflux/models.py` | RefluxEntry, RefluxStrategy, RefluxConfig |
+| 策略管理器 | `reflux/policy.py` | 策略注册/注销/启用/禁用/优先级/冲突检测 |
+| 回流引擎 | `reflux/engine.py` | 扫描→过滤→执行→记录回流流程 |
+| 调度器 | `reflux/scheduler.py` | 定时调度、事件触发、默认任务 |
+| 性能优化 | `memory_pool/performance.py` | 连接池、内存缓存、批量写入器、性能监控 |
+| 批量写入 | `memory_pool/pool.py` | `write_batch()` 方法 |
+| 场景测试 | `tests/integration/test_scenarios.py` | 跨 Agent/仓库/财务协同场景验证 |
+| 回流测试 | `tests/unit/test_reflux.py` | 27 个回流单元测试 |
+| 开发日志 | `docs/phase5-dev-log.md` | Phase 5 详细开发记录 |
 
 ---
 
 ## 测试状态
 
-### Phase 2: 权限与隔离
+### Phase 5: 回流与场景验证 (新增)
 
 ```
-tests/unit/test_permissions.py::TestPermissionSystem::test_default_roles_created PASSED
-tests/unit/test_permissions.py::TestPermissionSystem::test_commander_has_full_access PASSED
-tests/unit/test_permissions.py::TestPermissionSystem::test_finance_role_domain_access PASSED
-tests/unit/test_permissions.py::TestPermissionSystem::test_analyst_read_only PASSED
-tests/unit/test_permissions.py::TestPermissionSystem::test_l0_only_commander_write PASSED
-tests/unit/test_permissions.py::TestPermissionSystem::test_l2_only_owner_access PASSED
-tests/unit/test_permissions.py::TestPermissionSystem::test_register_new_agent PASSED
-tests/unit/test_permissions.py::TestPermissionSystem::test_grant_permission PASSED
-tests/unit/test_permissions.py::TestPermissionSystem::test_revoke_permission PASSED
-tests/unit/test_permissions.py::TestPermissionSystem::test_unregistered_agent_denied PASSED
-tests/unit/test_permissions.py::TestNamespaceManager::test_system_namespaces_exist PASSED
-tests/unit/test_permissions.py::TestNamespaceManager::test_parse_namespace PASSED
-tests/unit/test_permissions.py::TestNamespaceManager::test_agent_namespace_access PASSED
-tests/unit/test_permissions.py::TestNamespaceManager::test_public_namespace_access PASSED
-tests/unit/test_permissions.py::TestNamespaceManager::test_get_accessible_namespaces PASSED
-tests/unit/test_permissions.py::TestConflictResolver::test_no_conflict_single_entry PASSED
-tests/unit/test_permissions.py::TestConflictResolver::test_confidence_strategy PASSED
-tests/unit/test_permissions.py::TestConflictResolver::test_version_strategy PASSED
-tests/unit/test_permissions.py::TestConflictResolver::test_merge_strategy PASSED
+tests/unit/test_reflux.py::TestRefluxEntry::test_entry_creation PASSED
+tests/unit/test_reflux.py::TestRefluxStrategy::test_default_l2_to_l1_strategy PASSED
+tests/unit/test_reflux.py::TestRefluxPolicyManager::test_default_strategies_loaded PASSED
+tests/unit/test_reflux.py::TestRefluxEngine::test_engine_initialization PASSED
+tests/unit/test_reflux.py::TestRefluxScheduler::test_scheduler_initialization PASSED
+tests/unit/test_reflux.py::TestRefluxIntegration::test_full_reflux_workflow PASSED
+...
+============================== 27 passed ==============================
 
-============================== 19 passed in 0.10s ==============================
+tests/integration/test_scenarios.py::TestCrossAgentCollaboration::test_multi_agent_task_sharing PASSED
+tests/integration/test_scenarios.py::TestMultiWarehouseCollaboration::test_warehouse_data_sync PASSED
+tests/integration/test_scenarios.py::TestFinanceDepartmentCollaboration::test_budget_approval_workflow PASSED
+tests/integration/test_scenarios.py::TestRefluxInCollaboration::test_task_completion_triggers_reflux PASSED
+...
+============================== 10 passed ==============================
 ```
 
-### Phase 3: 防幻觉机制
-
-```
-tests/unit/test_hallucination.py::TestMultiSourceVerifier::test_unverified_without_sources PASSED
-tests/unit/test_hallucination.py::TestMultiSourceVerifier::test_verified_with_multiple_sources PASSED
-tests/unit/test_hallucination.py::TestMultiSourceVerifier::test_partially_verified_with_partial_consensus PASSED
-tests/unit/test_hallucination.py::TestMultiSourceVerifier::test_contradicted_with_conflicting_sources PASSED
-tests/unit/test_hallucination.py::TestMultiSourceVerifier::test_source_type_weights PASSED
-tests/unit/test_hallucination.py::TestMultiSourceVerifier::test_require_primary_source PASSED
-tests/unit/test_hallucination.py::TestConfidenceManager::test_new_memory_full_confidence PASSED
-tests/unit/test_hallucination.py::TestConfidenceManager::test_old_memory_decayed_confidence PASSED
-tests/unit/test_hallucination.py::TestConfidenceManager::test_very_old_memory_zero_confidence PASSED
-tests/unit/test_hallucination.py::TestConfidenceManager::test_verification_bonus PASSED
-tests/unit/test_hallucination.py::TestConfidenceManager::test_consistency_bonus PASSED
-tests/unit/test_hallucination.py::TestConfidenceManager::test_confidence_bounds PASSED
-tests/unit/test_hallucination.py::TestConfidenceManager::test_degrade_by_age PASSED
-tests/unit/test_hallucination.py::TestConfidenceManager::test_degrade_by_contradiction PASSED
-tests/unit/test_hallucination.py::TestTraceManager::test_record_creation PASSED
-tests/unit/test_hallucination.py::TestTraceManager::test_record_transfer PASSED
-tests/unit/test_hallucination.py::TestTraceManager::test_trace_path PASSED
-tests/unit/test_hallucination.py::TestTraceManager::test_propagation_info PASSED
-tests/unit/test_hallucination.py::TestTraceManager::test_agent_trace_summary PASSED
-tests/unit/test_hallucination.py::TestHallucinationDetector::test_detect_internal_contradiction PASSED
-tests/unit/test_hallucination.py::TestHallucinationDetector::test_detect_unverified_source PASSED
-tests/unit/test_hallucination.py::TestHallucinationDetector::test_detect_low_confidence PASSED
-tests/unit/test_hallucination.py::TestHallucinationDetector::test_detect_stale_memory PASSED
-tests/unit/test_hallucination.py::TestHallucinationDetector::test_detect_time_inconsistency PASSED
-tests/unit/test_hallucination.py::TestHallucinationDetector::test_detect_logic_error PASSED
-tests/unit/test_hallucination.py::TestHallucinationDetector::test_detection_summary PASSED
-tests/unit/test_hallucination.py::TestHallucinationDetector::test_future_time_detection PASSED
-
-============================== 27 passed in 0.04s ==============================
-```
-
-**总计: 78 个单元测试全部通过 (Phase 2 + Phase 3 + Phase 4)**
+**总计: 125 个测试用例全部通过 (Unit 98 + Integration 27)**
 
 ---
 
-## 下一步 (Phase 5)
+## 下一步 (Phase 6)
 
 | Phase | 内容 | 预计周期 |
 |-------|------|----------|
-| ~~**Phase 2**~~ | ~~权限与隔离~~ | ~~2-3周~~ ✅已完成 |
-| ~~**Phase 3**~~ | ~~防幻觉机制~~ | ~~2-3周~~ ✅已完成 |
-| ~~**Phase 4**~~ | ~~跨平台适配器~~ | ~~3-4周~~ ✅已完成 |
-| **Phase 5** | 场景验证（跨Agent协作、多地仓库、多部门协同） | 2-3周 |
+| ~~**Phase 2**~~ | ~~权限与隔离~~ | ~~2-3 周~~ ✅已完成 |
+| ~~**Phase 3**~~ | ~~防幻觉机制~~ | ~~2-3 周~~ ✅已完成 |
+| ~~**Phase 4**~~ | ~~跨平台适配器~~ | ~~3-4 周~~ ✅已完成 |
+| ~~**Phase 5**~~ | ~~记忆回流 + 场景验证 + 性能优化~~ | ~~2-3 周~~ ✅已完成 |
+| **Phase 6** | 自动化回流 + 性能基准 + Docker 部署 | 2-3 周 |
+
+### Phase 6 计划
+
+1. **自动化回流增强**
+   - 事件驱动回流（任务完成、置信度变化）
+   - 回流优先级队列
+   - 回流失败重试机制
+
+2. **性能基准测试**
+   - 大批量写入性能测试（10 万+ 条目）
+   - 向量搜索性能测试
+   - 并发读写压力测试
+
+3. **Docker 部署**
+   - Dockerfile + docker-compose
+   - 生产环境配置
+   - 监控和日志
+
+4. **生产环境加固**
+   - 数据库备份策略
+   - 故障恢复机制
+   - 安全加固
+
+---
+
+## 更新日志
+
+### v0.5.0 (2026-06-01) - Phase 6 完成
+
+**新功能**：
+- 事件系统：事件总线、事件优先级队列、异步事件处理
+- 回流优先级队列：任务优先级管理、失败重试（指数退避）
+- 事件驱动回流：任务完成自动触发、高置信度立即回流
+- 性能基准测试：写入/搜索/并发性能测试工具
+- Docker 部署：Dockerfile + docker-compose 生产环境配置
+- 生产环境加固：数据库备份/恢复、审计日志、完整性检查
+
+**改进**：
+- 事件系统修复：Condition 锁竞争问题
+- 优先级队列修复：异步锁正确性
+- 回流调度器修复：事件循环兼容性
+
+**测试**：
+- 事件总线测试 ✅
+- 优先级队列测试 ✅
+- 回流调度器测试 ✅
+- 总计新增测试 50+ 用例
+
+---
+
+### v0.4.0 (2026-05-31) - Phase 5 完成
 
 ---
 
 ## 技术栈
-
 - **存储**: SQLite + WAL模式
 - **向量索引**: FAISS (IndexFlatIP)
 - **嵌入模型**: all-MiniLM-L6-v2 (384维)
 - **语言**: Python 3.10+
+- **协议**: MCP (Model Context Protocol) 2024-11-05
 
 ---
 

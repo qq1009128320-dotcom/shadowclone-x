@@ -6,8 +6,8 @@ import pytest
 import tempfile
 from pathlib import Path
 
-from memory_pool.models import MemoryEntry, MemoryLayer, TaskMemory
-from memory_pool.storage import SharedMemoryStorage, MemoryNotFoundError
+from src.memory_pool.models import MemoryEntry, MemoryLayer, TaskMemory
+from src.memory_pool.storage import SharedMemoryStorage, MemoryNotFoundError
 
 
 @pytest.fixture

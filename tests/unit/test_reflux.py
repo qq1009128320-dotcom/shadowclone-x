@@ -14,15 +14,15 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src"))
+sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from reflux.models import (
+from src.reflux.models import (
     RefluxEntry, RefluxStrategy, RefluxConfig,
     RefluxLevel, RefluxStatus, RefluxTrigger,
 )
-from reflux.policy import RefluxPolicyManager, StrategyRegistration
-from reflux.engine import RefluxEngine, RefluxResult
-from reflux.scheduler import RefluxScheduler, ScheduleConfig, ScheduleType
+from src.reflux.policy import RefluxPolicyManager, StrategyRegistration
+from src.reflux.engine import RefluxEngine, RefluxResult
+from src.reflux.scheduler import RefluxScheduler, ScheduleConfig, ScheduleType
 
 
 class TestRefluxEntry:
@@ -378,7 +378,7 @@ class TestRefluxIntegration:
     
     def test_full_reflux_workflow(self, tmp_path):
         """测试完整回流流程"""
-        from memory_pool import MemoryPool, MemoryLayer
+        from src.memory_pool import MemoryPool, MemoryLayer
         
         # 创建记忆池
         db_path = tmp_path / "reflux_test.db"
@@ -387,7 +387,7 @@ class TestRefluxIntegration:
         # 写入 L2 记忆
         l2_entry = pool.write(
             content="测试任务记忆",
-            layer=MemoryLayer.L2,
+            layer=MemoryLayer.L2_TASK,
             domain="test",
             namespace="agent-1",
             source_agent="agent-1",
@@ -407,7 +407,7 @@ class TestRefluxIntegration:
     
     def test_reflux_with_custom_strategy(self, tmp_path):
         """测试自定义策略回流"""
-        from memory_pool import MemoryPool, MemoryLayer
+        from src.memory_pool import MemoryPool, MemoryLayer
         
         db_path = tmp_path / "reflux_custom.db"
         pool = MemoryPool(str(db_path))
@@ -415,7 +415,7 @@ class TestRefluxIntegration:
         # 写入记忆
         pool.write(
             content="自定义策略测试",
-            layer=MemoryLayer.L2,
+            layer=MemoryLayer.L2_TASK,
             domain="test",
             namespace="custom",
             source_agent="agent-1",

@@ -14,15 +14,15 @@ from pathlib import Path
 from typing import List, Dict, Any
 import sys
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src"))
+sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from memory_pool import MemoryPool, MemoryLayer, MemoryEntry
-from permissions import PermissionManager, PermissionLevel, Role
-from permissions.namespace_manager import NamespaceManager
-from hallucination import MultiSourceVerifier, ConfidenceManager
-from reflux.models import RefluxEntry, RefluxStrategy, RefluxConfig, RefluxTrigger
-from reflux.engine import RefluxEngine
-from reflux.policy import RefluxPolicyManager
+from src.memory_pool import MemoryPool, MemoryLayer, MemoryEntry
+from src.permissions import PermissionSystem, PermissionLevel, AgentRole
+from src.permissions.namespace_manager import NamespaceManager
+from src.hallucination import MultiSourceVerifier, ConfidenceManager
+from src.reflux.models import RefluxEntry, RefluxStrategy, RefluxConfig, RefluxTrigger
+from src.reflux.engine import RefluxEngine
+from src.reflux.policy import RefluxPolicyManager
 
 
 class TestCrossAgentCollaboration:
@@ -40,7 +40,7 @@ class TestCrossAgentCollaboration:
         # Agent 1: 规划阶段 - 写入 L2 记忆
         planner_memory = pool.write(
             content="项目 Alpha 规划：需求分析、技术选型、任务分解",
-            layer=MemoryLayer.L2,
+            layer=MemoryLayer.L2_TASK,
             domain="project",
             namespace=project_namespace,
             source_agent="agent-planner",
@@ -59,7 +59,7 @@ class TestCrossAgentCollaboration:
         
         executor_memory = pool.write(
             content="项目 Alpha 执行：完成模块 A 开发，通过单元测试",
-            layer=MemoryLayer.L2,
+            layer=MemoryLayer.L2_TASK,
             domain="project",
             namespace=project_namespace,
             source_agent="agent-executor",
@@ -77,7 +77,7 @@ class TestCrossAgentCollaboration:
         
         reviewer_memory = pool.write(
             content="项目 Alpha 评审：代码质量良好，建议优化错误处理",
-            layer=MemoryLayer.L2,
+            layer=MemoryLayer.L2_TASK,
             domain="project",
             namespace=project_namespace,
             source_agent="agent-reviewer",
@@ -104,7 +104,7 @@ class TestCrossAgentCollaboration:
         # Agent A 的私有记忆
         pool.write(
             content="Agent A 的私有笔记：个人工作习惯",
-            layer=MemoryLayer.L2,
+            layer=MemoryLayer.L2_TASK,
             domain="personal",
             namespace="agent-a",
             source_agent="agent-a",
@@ -114,7 +114,7 @@ class TestCrossAgentCollaboration:
         # Agent B 的私有记忆
         pool.write(
             content="Agent B 的私有笔记：个人工作习惯",
-            layer=MemoryLayer.L2,
+            layer=MemoryLayer.L2_TASK,
             domain="personal",
             namespace="agent-b",
             source_agent="agent-b",
@@ -166,7 +166,7 @@ class TestMultiWarehouseCollaboration:
         for wh in warehouses:
             pool.write(
                 content=f"{wh} 库存：SKU-A100 剩余 1000 件，SKU-B200 剩余 500 件",
-                layer=MemoryLayer.L1,
+                layer=MemoryLayer.L1_DOMAIN,
                 domain="warehouse",
                 namespace=wh,
                 source_agent=f"agent-{wh}",
@@ -195,7 +195,7 @@ class TestMultiWarehouseCollaboration:
         # 调拨记录
         transfer_record = pool.write(
             content="调拨记录：SKU-A100 从上海仓库调拨 200 件到北京仓库",
-            layer=MemoryLayer.L1,
+            layer=MemoryLayer.L1_DOMAIN,
             domain="warehouse",
             namespace="transfer",
             source_agent="agent-inventory",
@@ -206,7 +206,7 @@ class TestMultiWarehouseCollaboration:
         # 上海仓库更新库存
         pool.write(
             content="上海仓库更新：SKU-A100 剩余 800 件（调出 200 件）",
-            layer=MemoryLayer.L1,
+            layer=MemoryLayer.L1_DOMAIN,
             domain="warehouse",
             namespace="warehouse-shanghai",
             source_agent="agent-warehouse-shanghai",
@@ -216,7 +216,7 @@ class TestMultiWarehouseCollaboration:
         # 北京仓库更新库存
         pool.write(
             content="北京仓库更新：SKU-A100 剩余 700 件（调入 200 件）",
-            layer=MemoryLayer.L1,
+            layer=MemoryLayer.L1_DOMAIN,
             domain="warehouse",
             namespace="warehouse-beijing",
             source_agent="agent-warehouse-beijing",
@@ -241,7 +241,7 @@ class TestMultiWarehouseCollaboration:
         # 上海仓库低库存告警
         alert_entry = pool.write(
             content="告警：上海仓库 SKU-C300 库存低于安全线（剩余 50 件，安全线 100 件）",
-            layer=MemoryLayer.L0,  # 全局告警
+            layer=MemoryLayer.L0_GLOBAL,  # 全局告警
             domain="warehouse",
             namespace="alerts",
             source_agent="agent-monitor",
@@ -257,7 +257,7 @@ class TestMultiWarehouseCollaboration:
         )
         
         assert len(alert_results) >= 1
-        assert alert_results[0].layer == MemoryLayer.L0
+        assert alert_results[0].layer == MemoryLayer.L0_GLOBAL
 
 
 class TestFinanceDepartmentCollaboration:
@@ -271,7 +271,7 @@ class TestFinanceDepartmentCollaboration:
         # 部门提交预算申请
         pool.write(
             content="预算申请：研发部 Q2 预算 50 万元，用于人员招聘和软件采购",
-            layer=MemoryLayer.L1,
+            layer=MemoryLayer.L1_DOMAIN,
             domain="finance",
             namespace="budget-2026-q2",
             source_agent="agent-rd",
@@ -282,7 +282,7 @@ class TestFinanceDepartmentCollaboration:
         # 财务部审核
         pool.write(
             content="财务部审核：研发部 Q2 预算申请通过，建议分批次拨款",
-            layer=MemoryLayer.L1,
+            layer=MemoryLayer.L1_DOMAIN,
             domain="finance",
             namespace="budget-2026-q2",
             source_agent="agent-finance",
@@ -293,7 +293,7 @@ class TestFinanceDepartmentCollaboration:
         # 管理层审批
         pool.write(
             content="管理层审批：研发部 Q2 预算 50 万元批准",
-            layer=MemoryLayer.L0,  # 全局决策
+            layer=MemoryLayer.L0_GLOBAL,  # 全局决策
             domain="finance",
             namespace="budget-2026-q2",
             source_agent="agent-management",
@@ -325,7 +325,7 @@ class TestFinanceDepartmentCollaboration:
         # 员工提交报销
         pool.write(
             content="报销申请：张三 差旅费 2000 元，附发票 3 张",
-            layer=MemoryLayer.L2,
+            layer=MemoryLayer.L2_TASK,
             domain="finance",
             namespace="expense-zhang-san",
             source_agent="employee-zhang-san",
@@ -336,7 +336,7 @@ class TestFinanceDepartmentCollaboration:
         # 部门主管审批
         pool.write(
             content="部门主管审批：张三差旅费报销通过",
-            layer=MemoryLayer.L2,
+            layer=MemoryLayer.L2_TASK,
             domain="finance",
             namespace="expense-zhang-san",
             source_agent="manager-ld",
@@ -347,7 +347,7 @@ class TestFinanceDepartmentCollaboration:
         # 财务部打款
         pool.write(
             content="财务部打款：张三报销 2000 元已到账",
-            layer=MemoryLayer.L1,
+            layer=MemoryLayer.L1_DOMAIN,
             domain="finance",
             namespace="expense-zhang-san",
             source_agent="agent-finance",
@@ -376,7 +376,7 @@ class TestRefluxInCollaboration:
         # 写入 L2 任务记忆（高置信度）
         task_memory = pool.write(
             content="项目 Alpha 开发完成：所有模块通过测试，准备上线",
-            layer=MemoryLayer.L2,
+            layer=MemoryLayer.L2_TASK,
             domain="project",
             namespace="project-alpha",
             source_agent="agent-dev",
@@ -397,7 +397,7 @@ class TestRefluxInCollaboration:
         # 搜索 L1 层是否有了沉淀的记忆
         l1_results = pool.search(
             query="项目 Alpha",
-            layer=MemoryLayer.L1,
+            layer=MemoryLayer.L1_DOMAIN,
             top_k=5,
         )
         
@@ -413,7 +413,7 @@ class TestRefluxInCollaboration:
         # 写入高置信度 L2 记忆
         pool.write(
             content="核心业务规则：研发支出全部费用化，不计入资产",
-            layer=MemoryLayer.L2,
+            layer=MemoryLayer.L2_TASK,
             domain="finance",
             namespace="accounting-rules",
             source_agent="agent-finance",
@@ -458,7 +458,7 @@ class TestMultiDomainCollaboration:
         # 技术团队写入技术决策
         pool.write(
             content="技术决策：采用微服务架构，使用 Kubernetes 部署",
-            layer=MemoryLayer.L1,
+            layer=MemoryLayer.L1_DOMAIN,
             domain="tech",
             namespace="architecture",
             source_agent="agent-tech-lead",
@@ -469,7 +469,7 @@ class TestMultiDomainCollaboration:
         # 财务团队根据技术决策做预算
         pool.write(
             content="预算调整：K8s 集群年费用预估 30 万元",
-            layer=MemoryLayer.L1,
+            layer=MemoryLayer.L1_DOMAIN,
             domain="finance",
             namespace="budget-tech",
             source_agent="agent-finance",

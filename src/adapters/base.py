@@ -103,7 +103,26 @@ class MemoryContext:
     def get_last_message(self) -> Optional[MemoryMessage]:
         """获取最后一条消息"""
         return self.messages[-1] if self.messages else None
-    
+
+    def add_message(self, message: MemoryMessage) -> None:
+        """添加一条消息到上下文"""
+        self.messages.append(message)
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "MemoryContext":
+        """从字典创建记忆上下文"""
+        messages = [
+            MemoryMessage.from_dict(m) for m in data.get("messages", [])
+        ]
+        return cls(
+            context_id=data.get("context_id", ""),
+            messages=messages,
+            namespace=data.get("namespace", ""),
+            domain=data.get("domain", ""),
+            layer=data.get("layer", "l1"),
+            metadata=data.get("metadata", {}),
+        )
+
     def to_dict(self) -> Dict[str, Any]:
         return {
             "context_id": self.context_id,

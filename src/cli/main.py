@@ -28,8 +28,8 @@ sys.path.insert(0, str(src_path))
 project_root = current_dir.parent
 sys.path.insert(0, str(project_root))
 
-from memory_pool import MemoryPool, MemoryLayer
-from adapters import (
+from src.memory_pool import MemoryPool, MemoryLayer
+from src.adapters import (
     AdapterFactory, create_adapter, get_available_adapters,
     AdapterStatus,
 )

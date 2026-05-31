@@ -5,7 +5,7 @@
 import pytest
 from datetime import datetime, timezone
 
-from adapters import (
+from src.adapters import (
     AdapterBase, AdapterConfig, AdapterStatus, AdapterResponse,
     MemoryMessage, MemoryContext,
     HermesAdapter, ClaudeAdapter, OpenAIAdapter,

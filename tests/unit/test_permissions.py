@@ -4,7 +4,7 @@
 
 import pytest
 
-from permissions import (
+from src.permissions import (
     PermissionSystem, PermissionLevel, AgentRole,
     NamespaceManager, Namespace, NamespaceType,
     ConflictResolver, Conflict, ConflictStrategy,
@@ -188,7 +188,7 @@ class TestConflictResolver:
     
     def test_no_conflict_single_entry(self, resolver):
         """测试单条目无冲突"""
-        from memory_pool.models import MemoryEntry, MemoryLayer
+        from src.memory_pool.models import MemoryEntry, MemoryLayer
         
         entry = MemoryEntry(
             content="测试内容",
@@ -203,7 +203,7 @@ class TestConflictResolver:
     
     def test_confidence_strategy(self, resolver):
         """测试置信度优先策略"""
-        from memory_pool.models import MemoryEntry, MemoryLayer
+        from src.memory_pool.models import MemoryEntry, MemoryLayer
         
         entry1 = MemoryEntry(
             content="版本1",
@@ -236,7 +236,7 @@ class TestConflictResolver:
     
     def test_version_strategy(self, resolver):
         """测试版本号优先策略"""
-        from memory_pool.models import MemoryEntry, MemoryLayer
+        from src.memory_pool.models import MemoryEntry, MemoryLayer
         
         entry1 = MemoryEntry(
             content="版本1",
@@ -269,7 +269,7 @@ class TestConflictResolver:
     
     def test_merge_strategy(self, resolver):
         """测试合并策略"""
-        from memory_pool.models import MemoryEntry, MemoryLayer
+        from src.memory_pool.models import MemoryEntry, MemoryLayer
         
         entry1 = MemoryEntry(
             content="财务数据A",

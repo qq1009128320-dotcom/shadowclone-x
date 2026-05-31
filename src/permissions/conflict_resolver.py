@@ -15,7 +15,7 @@ from typing import Optional, Dict, Any, List
 from dataclasses import dataclass
 from enum import Enum
 
-from memory_pool.models import MemoryEntry, MemoryLayer
+from src.memory_pool.models import MemoryEntry, MemoryLayer
 
 
 class ConflictStrategy(Enum):

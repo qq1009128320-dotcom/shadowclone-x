@@ -20,9 +20,9 @@ import random
 import string
 
 import sys
-sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
+sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from memory_pool import MemoryPool, MemoryLayer
+from src.memory_pool MemoryPool, MemoryLayer
 
 
 @dataclass

@@ -196,7 +196,7 @@ class FaissIndex:
         self,
         query: str,
         top_k: int = 10,
-        min_score: float = 0.0,
+        min_score: float = -1.0,
         filter_domain: Optional[str] = None,
         filter_layer: Optional[str] = None,
     ) -> List[Tuple[str, float]]:

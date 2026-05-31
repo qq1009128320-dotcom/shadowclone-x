@@ -5,7 +5,7 @@
 import pytest
 from datetime import datetime, timezone, timedelta
 
-from hallucination import (
+from src.hallucination import (
     MultiSourceVerifier, VerificationStatus, Source, SourceType,
     ConfidenceManager, ConfidenceScore,
     TraceManager, TraceEventType,

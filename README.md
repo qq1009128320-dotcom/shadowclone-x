@@ -126,6 +126,17 @@ shadowclone-x/
 | 幻觉检测器 | `hallucination/detector.py` | 8种检测类型、5级严重程度、检测历史 |
 | 单元测试 | `tests/unit/test_hallucination.py` | 27个测试用例，全部通过 |
 
+## Phase 4 完成内容
+
+| 模块 | 文件 | 功能 |
+|------|------|------|
+| 适配器基类 | `adapters/base.py` | 抽象基类、通用配置、消息/上下文格式、响应类型 |
+| Hermes 适配器 | `adapters/hermes.py` | Hermes Agent stdio 协议、JSON-RPC、工具调用 |
+| Claude 适配器 | `adapters/claude.py` | Anthropic Claude API、工具使用、流式响应、Assistants API |
+| OpenAI 适配器 | `adapters/openai.py` | OpenAI Chat Completions、Assistants API、函数调用 |
+| 适配器工厂 | `adapters/factory.py` | 统一创建接口、适配器注册表、便捷函数 |
+| 单元测试 | `tests/unit/test_adapters.py` | 32个测试用例，全部通过 |
+
 ---
 
 ## 测试状态
@@ -190,17 +201,17 @@ tests/unit/test_hallucination.py::TestHallucinationDetector::test_future_time_de
 ============================== 27 passed in 0.04s ==============================
 ```
 
-**总计: 46 个单元测试全部通过**
+**总计: 78 个单元测试全部通过 (Phase 2 + Phase 3 + Phase 4)**
 
 ---
 
-## 下一步 (Phase 4-5)
+## 下一步 (Phase 5)
 
 | Phase | 内容 | 预计周期 |
 |-------|------|----------|
 | ~~**Phase 2**~~ | ~~权限与隔离~~ | ~~2-3周~~ ✅已完成 |
 | ~~**Phase 3**~~ | ~~防幻觉机制~~ | ~~2-3周~~ ✅已完成 |
-| **Phase 4** | 跨平台适配器（Hermes/Xiaolongxia/Claude） | 3-4周 |
+| ~~**Phase 4**~~ | ~~跨平台适配器~~ | ~~3-4周~~ ✅已完成 |
 | **Phase 5** | 场景验证（跨Agent协作、多地仓库、多部门协同） | 2-3周 |
 
 ---

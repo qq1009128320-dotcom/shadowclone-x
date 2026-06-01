@@ -140,6 +140,13 @@ class TaskMemory(MemoryEntry):
             confidence=data.get("confidence", 0.8),
             metadata=data.get("metadata", {}),
         )
+        entry.id = data.get("id", entry.id)
+        entry.timestamp = datetime.fromisoformat(data["timestamp"]) if data.get("timestamp") else datetime.now(timezone.utc)
+        entry.version = data.get("version", 1)
+        entry.created_by = data.get("created_by", entry.source_agent)
+        if data.get("last_accessed"):
+            entry.last_accessed = datetime.fromisoformat(data["last_accessed"])
+        entry.access_count = data.get("access_count", 0)
         entry.task_status = data.get("task_status", "pending")
         entry.result_summary = data.get("result_summary")
         entry.output_files = data.get("output_files", [])
@@ -182,6 +189,13 @@ class ProjectMemory(MemoryEntry):
             namespace=data["namespace"],
             source_agent=data["source_agent"],
         )
+        entry.id = data.get("id", entry.id)
+        entry.timestamp = datetime.fromisoformat(data["timestamp"]) if data.get("timestamp") else datetime.now(timezone.utc)
+        entry.version = data.get("version", 1)
+        entry.created_by = data.get("created_by", entry.source_agent)
+        if data.get("last_accessed"):
+            entry.last_accessed = datetime.fromisoformat(data["last_accessed"])
+        entry.access_count = data.get("access_count", 0)
         entry.phase = data.get("phase", "")
         entry.progress = data.get("progress", 0.0)
         entry.blockers = data.get("blockers", [])

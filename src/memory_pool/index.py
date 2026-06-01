@@ -185,6 +185,8 @@ class FaissIndex:
         
         self.id_map[internal_id] = entry_id
         self._reverse_id_map[entry_id] = internal_id
+        # 缓存向量，供 get_embedding 使用
+        self._embedding_cache[entry_id] = embedding.reshape(-1)
         
         # 检查是否需要保存
         if self.index.ntotal % 1000 == 0:

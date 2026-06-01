@@ -3,8 +3,38 @@
 > **项目全称**：影分身 Agent 记忆协同系统  
 > **英文全称**：Shadow Clone Agent Memory Collaboration System  
 > **简称**：影忆协同 (ShadowSync)  
-> **版本**：0.4.0 (Phase 5 完成)  
-> **日期**：2026-05-31
+> **版本**：0.5.0 (Phase 6 完成 + Phase 7D/7C)  
+> **日期**：2026-06-01
+
+---
+
+## 🎉 新增：API服务 + Web UI (Phase 7)
+
+### 快速启动
+
+```bash
+# 启动API服务（端口8001）
+cd api && PYTHONPATH="../src:." python3 -m uvicorn app.main:app --port 8001
+
+# 启动Web UI（端口8502）
+cd web_ui && python3 -m streamlit run app.py --port 8502
+```
+
+### 访问地址
+
+| 服务 | 地址 | 说明 |
+|------|------|------|
+| API | http://localhost:8001 | REST API |
+| Swagger文档 | http://localhost:8001/docs | 交互式API文档 |
+| Web UI | http://localhost:8502 | Streamlit管理界面 |
+
+### Docker部署
+
+```bash
+docker-compose up -d
+# API: http://localhost:8000
+# Web UI: http://localhost:8502
+```
 
 ---
 

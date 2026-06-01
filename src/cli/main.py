@@ -20,12 +20,12 @@ from pathlib import Path
 from datetime import datetime
 
 # 添加 src 到路径
-current_dir = Path(__file__).parent
-src_path = current_dir.parent / "src"
+current_dir = Path(__file__).parent  # src/cli/
+project_root = current_dir.parent.parent  # 项目根目录
+src_path = project_root / "src"
 sys.path.insert(0, str(src_path))
 
 # 确保项目根目录也在路径中
-project_root = current_dir.parent
 sys.path.insert(0, str(project_root))
 
 from src.memory_pool import MemoryPool, MemoryLayer

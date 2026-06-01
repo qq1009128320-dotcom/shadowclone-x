@@ -276,7 +276,7 @@ class ClaudeAdapter(AdapterBase):
             if not last_msg or last_msg["role"] != "user":
                 return
             
-            model = self.config.model or self.DEFAULT_MODELL
+            model = self.config.model or self.DEFAULT_MODEL
             tools = [t.to_dict() for t in self._tool_definitions] if self._tool_definitions else None
             
             # 流式调用

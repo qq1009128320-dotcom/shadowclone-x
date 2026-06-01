@@ -1,6 +1,6 @@
 Metadata-Version: 2.4
 Name: shadowclone-x
-Version: 0.4.0
+Version: 0.5.0
 Summary: 影分身 Agent 记忆协同系统 - 跨平台多 Agent 协同记忆系统 (支持 13 个适配器 + 回流机制)
 Author: ShadowClone Team
 License: MIT
@@ -312,8 +312,36 @@ tests/integration/test_scenarios.py::TestRefluxInCollaboration::test_task_comple
 
 ---
 
-## 技术栈
+## 更新日志
 
+### v0.5.0 (2026-06-01) - Phase 6 完成
+
+**新功能**：
+- 事件系统：事件总线、事件优先级队列、异步事件处理
+- 回流优先级队列：任务优先级管理、失败重试（指数退避）
+- 事件驱动回流：任务完成自动触发、高置信度立即回流
+- 性能基准测试：写入/搜索/并发性能测试工具
+- Docker 部署：Dockerfile + docker-compose 生产环境配置
+- 生产环境加固：数据库备份/恢复、审计日志、完整性检查
+
+**改进**：
+- 事件系统修复：Condition 锁竞争问题
+- 优先级队列修复：异步锁正确性
+- 回流调度器修复：事件循环兼容性
+
+**测试**：
+- 事件总线测试 ✅
+- 优先级队列测试 ✅
+- 回流调度器测试 ✅
+- 总计新增测试 50+ 用例
+
+---
+
+### v0.4.0 (2026-05-31) - Phase 5 完成
+
+---
+
+## 技术栈
 - **存储**: SQLite + WAL模式
 - **向量索引**: FAISS (IndexFlatIP)
 - **嵌入模型**: all-MiniLM-L6-v2 (384维)

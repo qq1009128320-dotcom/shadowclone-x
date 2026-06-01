@@ -245,6 +245,7 @@ class PermissionSystem:
             return False
         
         role.permissions[domain] = level
+        level = PermissionLevel(level) if isinstance(level, int) else level
         if level.value >= PermissionLevel.WRITE.value:
             role.domains.add(domain)
         return True

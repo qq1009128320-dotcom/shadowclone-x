@@ -27,7 +27,12 @@ class MemoryPool:
             index_path: FAISS索引路径（可选）
         """
         self.storage = SharedMemoryStorage(db_path)
-        self.index = FaissIndex(db_path, index_path)
+        try:
+            self.index = FaissIndex(db_path, index_path)
+        except ImportError:
+            import warnings
+            warnings.warn("FAISS not available. Vector search disabled. Install with: pip install faiss-cpu")
+            self.index = None
     
     def write(
         self,
@@ -71,7 +76,8 @@ class MemoryPool:
         self.storage.insert(entry)
         
         # 更新索引
-        self.index.add(entry.id, content)
+        if self.index:
+            self.index.add(entry.id, content)
         
         return entry
     
@@ -103,16 +109,30 @@ class MemoryPool:
         
         parsed_entries = []
         for e in entries:
+            if not isinstance(e, dict):
+                continue
+            
+            content = e.get("content")
+            domain = e.get("domain")
+            namespace = e.get("namespace")
+            source_agent = e.get("source_agent")
+            
+            # 跳过缺少必填字段的条目
+            if not all([content, domain, namespace, source_agent]):
+                continue
+            
             layer = e.get("layer")
             if isinstance(layer, str):
                 layer = MemoryLayer(layer)
+            elif layer is None:
+                continue
             
             entry = MemoryEntry(
-                content=e["content"],
+                content=content,
                 layer=layer,
-                domain=e["domain"],
-                namespace=e["namespace"],
-                source_agent=e["source_agent"],
+                domain=domain,
+                namespace=namespace,
+                source_agent=source_agent,
                 tags=e.get("tags"),
                 confidence=e.get("confidence", 0.8),
                 metadata=e.get("metadata"),
@@ -123,8 +143,9 @@ class MemoryPool:
         self.storage.batch_insert(parsed_entries)
         
         # 批量添加索引
-        for entry in parsed_entries:
-            self.index.add(entry.id, entry.content)
+        if self.index:
+            for entry in parsed_entries:
+                self.index.add(entry.id, entry.content)
         
         return parsed_entries
     
@@ -151,7 +172,8 @@ class MemoryPool:
         )
         
         entry_id = self.storage.insert_task_memory(task_memory)
-        self.index.add(entry_id, content)
+        if self.index:
+            self.index.add(entry_id, content)
         
         return task_memory
     
@@ -184,7 +206,7 @@ class MemoryPool:
         """
         entries = []
         
-        if use_vector:
+        if use_vector and self.index:
             # 向量搜索
             results = self.index.search(
                 query=query,
@@ -230,20 +252,25 @@ class MemoryPool:
     def update(self, entry: MemoryEntry) -> None:
         """更新记忆条目"""
         self.storage.update(entry)
-        # 索引需要重建（简化实现）
-        self.index.rebuild()
+        # 增量更新索引：移除旧条目重新添加，避免全量重建
+        if self.index:
+            try:
+                self.index.remove(entry.id)
+            except Exception:
+                pass
+            self.index.add(entry.id, entry.content)
     
     def delete(self, entry_id: str) -> bool:
         """删除记忆条目"""
         result = self.storage.delete(entry_id)
-        if result:
+        if result and self.index:
             self.index.remove(entry_id)
         return result
     
     def get_stats(self) -> Dict[str, Any]:
         """获取记忆池统计信息"""
         storage_stats = self.storage.get_stats()
-        index_stats = self.index.get_stats()
+        index_stats = self.index.get_stats() if self.index else {"index_type": "None", "total_vectors": 0}
         
         return {
             "storage": storage_stats,

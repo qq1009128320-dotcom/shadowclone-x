@@ -1,0 +1,12 @@
+{
+  "adapter_name": "deepseek",
+  "api_key": "sk-22efacdd4c774a5b891367538ca1bbc3",
+  "api_base": "https://api.deepseek.com/v1",
+  "model": "deepseek-chat",
+  "timeout": 30,
+  "max_retries": 3,
+  "metadata": {
+    "platform": "deepseek",
+    "description": "DeepSeek API (OpenAI\u517c\u5bb9\u683c\u5f0f)"
+  }
+}

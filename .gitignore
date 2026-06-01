@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+*.db
+*.faiss
+.DS_Store
+.idea/
+.vscode/
+*.egg-info/
+dist/
+build/

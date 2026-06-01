@@ -1,0 +1,30 @@
+# 影分身API服务 - Dockerfile
+FROM python:3.14-slim
+
+WORKDIR /app
+
+# 安装依赖
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+# 复制依赖文件
+COPY api/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 复制应用代码
+COPY api/ ./api/
+COPY src/ ./src/
+
+# 设置环境变量
+ENV PYTHONPATH=/app/src:/app/api
+ENV MEMORY_DB_PATH=/app/data/memory.db
+
+# 创建数据目录
+RUN mkdir -p /app/data
+
+# 暴露端口
+EXPOSE 8000
+
+# 启动命令
+CMD ["python3", "-m", "uvicorn", "api.app.main:app", "--host", "0.0.0.0", "--port", "8000"]

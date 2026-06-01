@@ -164,11 +164,6 @@ class NamespaceManager:
         
         if ns.ns_type == NamespaceType.AGENT:
             # agent-{agent_id} 命名空间，owner 是去掉前缀后的部分
-            # 传入的 agent_id 可能是 "agent-001" 或 "001"
-            # 需要兼容两种情况
-            expected_owner = agent_id
-            if agent_id.startswith("agent-"):
-                expected_owner = agent_id  # 传入的就是完整格式
             # 比较：ns.owner == "001", agent_id == "agent-001"
             # 或者：ns.owner == "001", agent_id == "001"
             if ns.owner == agent_id:
@@ -181,7 +176,7 @@ class NamespaceManager:
         
         if ns.ns_type == NamespaceType.TASK:
             # 任务命名空间仅任务创建者可访问
-            return ns.owner.startswith(agent_id)
+            return ns.owner == agent_id
         
         if ns.ns_type == NamespaceType.DOMAIN:
             # 领域命名空间需权限检查（由PermissionSystem处理）

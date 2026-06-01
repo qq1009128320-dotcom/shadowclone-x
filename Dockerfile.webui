@@ -1,0 +1,27 @@
+# 影分身Web UI - Dockerfile
+FROM python:3.14-slim
+
+WORKDIR /app
+
+# 安装依赖
+RUN apt-get update && apt-get install -y --no-cache-dir --no-install-recommends \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+# 安装Python依赖
+RUN pip install --no-cache-dir streamlit requests
+
+# 复制应用代码
+COPY web_ui/ ./web_ui/
+COPY api/ ./api/
+COPY src/ ./src/
+
+# 设置环境变量
+ENV PYTHONPATH=/app/src:/app/api
+ENV API_URL=http://api:8000
+
+# 暴露端口
+EXPOSE 8502
+
+# 启动命令
+CMD ["python3", "-m", "streamlit", "run", "web_ui/app.py", "--server.port", "8502", "--server.headless", "true"]

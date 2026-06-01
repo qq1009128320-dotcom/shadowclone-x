@@ -42,13 +42,14 @@ class MCPMethod(str, Enum):
     LOGGING_SET_LEVEL = "logging/setLevel"
 
 
-class MCPErrorCode(str, Enum):
+class MCPErrorCode(Enum):
     """MCP 错误码"""
     PARSE_ERROR = -32700
     INVALID_REQUEST = -32600
     METHOD_NOT_FOUND = -32601
     INVALID_PARAMS = -32602
     INTERNAL_ERROR = -32603
+    TIMEOUT = -32000
 
 
 @dataclass

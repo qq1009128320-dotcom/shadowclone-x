@@ -254,3 +254,33 @@ class RefluxPolicyManager:
             "strategies": [r.to_dict() for r in self.list_strategies()],
             "stats": self.get_stats(),
         }
+    
+    def get_entries(self, limit: int = 50) -> List:
+        """获取回流记录（存根 - 无持久化存储）"""
+        return []
+    
+    def preview_reflux(
+        self,
+        strategy_name: Optional[str] = None,
+        source_layer: Optional[str] = None,
+        target_layer: Optional[str] = None,
+    ) -> List:
+        """预览回流（存根）"""
+        return []
+    
+    def execute_reflux(
+        self,
+        strategy_name: Optional[str] = None,
+        source_layer: Optional[str] = None,
+        target_layer: Optional[str] = None,
+    ) -> Dict[str, int]:
+        """执行回流（存根）"""
+        return {"success": 0, "failed": 0}
+    
+    def get_config(self) -> Dict[str, Any]:
+        """获取全局配置（存根）"""
+        return {"enabled": True, "batch_size": 100, "max_retries": 3}
+    
+    def update_config(self, config: Dict[str, Any]) -> None:
+        """更新全局配置（存根）"""
+        pass

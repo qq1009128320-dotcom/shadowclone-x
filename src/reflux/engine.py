@@ -205,8 +205,7 @@ class RefluxEngine:
             return []
         
         # 按层级搜索
-        layer_map = {"l0": 0, "l1": 1, "l2": 2}
-        source_layer_value = layer_map.get(strategy.source_layer, 2)
+        source_layer_value = strategy.source_layer
         
         # 搜索该层级的记忆
         results = self._memory_pool.search(
